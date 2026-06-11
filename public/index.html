@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows Firewall Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="admin-banner" class="banner banner-warning hidden">
+  </div>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🛡</span>
+        <div>
+          <h1>Windows Firewall Manager</h1>
+          <p class="subtitle">Local dashboard for viewing and managing firewall rules</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <button type="button" id="refresh-btn" class="btn btn-secondary">Refresh Rules</button>
+        <button type="button" id="logout-btn" class="btn btn-ghost" title="Sign out">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="add-section">
+      <div class="card-header">
+        <h2>Add New Rule</h2>
+      </div>
+
+      <form id="add-rule-form" class="rule-form">
+        <div class="form-grid">
+          <label>
+            Name <span class="required">*</span>
+            <input type="text" name="name" required maxlength="256" placeholder="My App Rule" />
+          </label>
+
+          <label>
+            Description
+            <input type="text" name="description" maxlength="512" placeholder="Optional description" />
+          </label>
+
+          <label>
+            Direction <span class="required">*</span>
+            <select name="direction" required>
+              <option value="Inbound">Inbound</option>
+              <option value="Outbound">Outbound</option>
+            </select>
+          </label>
+
+          <label>
+            Action <span class="required">*</span>
+            <select name="action" required>
+              <option value="Allow">Allow</option>
+              <option value="Block">Block</option>
+            </select>
+          </label>
+
+          <label>
+            Protocol <span class="required">*</span>
+            <select name="protocol" required>
+              <option value="TCP">TCP</option>
+              <option value="UDP">UDP</option>
+              <option value="Any">Any</option>
+            </select>
+          </label>
+
+          <label>
+            Profile <span class="required">*</span>
+            <select name="profile" required>
+              <option value="Any">Any</option>
+              <option value="Domain">Domain</option>
+              <option value="Private">Private</option>
+              <option value="Public">Public</option>
+            </select>
+          </label>
+
+          <label>
+            Local Port
+            <input type="text" name="localPort" placeholder="8080 or Any" />
+          </label>
+
+          <label>
+            Remote Port
+            <input type="text" name="remotePort" placeholder="Any" />
+          </label>
+        </div>
+
+        <div id="form-message" class="alert hidden"></div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Create Rule</button>
+          <button type="reset" class="btn btn-ghost">Reset Form</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" id="search-section">
+      <div class="card-header" id="search-header" onclick="toggleRulesSection()">
+        <h2>Search / View Rules</h2>
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          <span id="rule-count" class="badge">0 rules</span>
+          <span id="rules-toggle-icon">▲</span>
+        </div>
+      </div>
+
+      <div id="rules-collapsible">
+      <div class="search-row">
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Filter by name, port, protocol, or direction (Inbound/Outbound)…"
+          autocomplete="off"
+        />
+        <button type="button" id="search-btn" class="btn btn-primary">Search</button>
+        <button type="button" id="clear-search-btn" class="btn btn-ghost">Clear</button>
+      </div>
+
+      <div id="loading" class="loading hidden">Loading firewall rules…</div>
+      <div id="table-error" class="alert alert-error hidden"></div>
+
+      <div class="table-wrap">
+        <table id="rules-table">
+          <thead>
+            <tr>
+              <th>Rule Name</th>
+              <th>Direction</th>
+              <th>Action</th>
+              <th>Protocol</th>
+              <th>Local Port</th>
+              <th>Remote Port</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rules-body">
+            <tr class="empty-row">
+              <td colspan="8">No rules loaded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      </div> <!-- end rules-collapsible -->
+    </section>
+
+  </main>
+
+  <div id="delete-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-panel">
+      <h3 id="delete-modal-title">Delete firewall rule?</h3>
+      <p id="delete-modal-text">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button type="button" id="delete-cancel" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="delete-confirm" class="btn btn-danger">Delete Rule</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Runs on <code>localhost</code> only. Requires elevated (Administrator) privileges.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

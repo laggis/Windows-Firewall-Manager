@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Windows Firewall Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    .login-wrap {
+      width: 100%;
+      max-width: 400px;
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 2rem;
+    }
+
+    .login-brand-icon {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, rgba(61,139,255,0.15), rgba(0,229,255,0.1));
+      border: 1px solid rgba(61,139,255,0.4);
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 24px rgba(61,139,255,0.18), inset 0 1px 0 rgba(255,255,255,0.07);
+      font-size: 0;
+      flex-shrink: 0;
+    }
+    .login-brand-icon::after {
+      content: '⬡';
+      font-size: 1.45rem;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .login-brand h1 {
+      font-size: 1.15rem;
+    }
+
+    .login-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        0 1px 0 rgba(255,255,255,0.04) inset,
+        0 32px 64px rgba(0,0,0,0.5),
+        0 0 0 1px rgba(255,255,255,0.02) inset;
+      padding: 2rem;
+    }
+
+    .login-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .field input {
+      width: 100%;
+    }
+
+    .login-btn {
+      width: 100%;
+      margin-top: 1.5rem;
+      padding: 0.7rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    #login-error {
+      margin-top: 1rem;
+      font-size: 0.84rem;
+    }
+
+    .login-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="login-brand-icon"></div>
+      <div>
+        <h1>Windows Firewall Manager</h1>
+        <p class="subtitle">Secure local dashboard</p>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h2>Sign In</h2>
+
+      <div class="field">
+        <label for="username">Username</label>
+        <input type="text" id="username" autocomplete="username" placeholder="admin" autofocus />
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" placeholder="••••••••" />
+      </div>
+
+      <div id="login-error" class="alert alert-error hidden"></div>
+
+      <button type="button" id="login-btn" class="btn btn-primary login-btn">Sign In</button>
+    </div>
+
+    <p class="login-footer">Runs on <code style="background:rgba(20,33,56,0.8);border:1px solid rgba(56,99,163,0.28);padding:0.1rem 0.4rem;border-radius:4px;color:#5e7fa8">localhost</code> only &mdash; requires Administrator privileges</p>
+  </div>
+
+  <script>
+    const usernameEl = document.getElementById('username');
+    const passwordEl = document.getElementById('password');
+    const loginBtn   = document.getElementById('login-btn');
+    const errorEl    = document.getElementById('login-error');
+
+    function showError(msg) {
+      errorEl.textContent = msg;
+      errorEl.classList.remove('hidden');
+      passwordEl.value = '';
+      passwordEl.focus();
+    }
+
+    async function doLogin() {
+      const username = usernameEl.value.trim();
+      const password = passwordEl.value;
+
+      if (!username || !password) {
+        showError('Please enter your username and password.');
+        return;
+      }
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in…';
+      errorEl.classList.add('hidden');
+
+      try {
+        const res = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          window.location.replace('/');
+        } else {
+          showError(data.error || 'Invalid credentials. Please try again.');
+        }
+      } catch {
+        showError('Could not reach the server. Please try again.');
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In';
+      }
+    }
+
+    loginBtn.addEventListener('click', doLogin);
+    [usernameEl, passwordEl].forEach(el =>
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); })
+    );
+  </script>
+</body>
+</html>
